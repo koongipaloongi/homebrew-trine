@@ -1,0 +1,28 @@
+name: test
+# Installs the formula from this checkout and runs its test, on macOS and Linux.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  formula:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install and test the formula
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          brew tap koongipaloongi/trine "$GITHUB_WORKSPACE"
+          brew install koongipaloongi/trine/trine
+          brew test koongipaloongi/trine/trine
+          trine version
+          brew style koongipaloongi/trine/trine || echo "::warning::brew style has suggestions"
